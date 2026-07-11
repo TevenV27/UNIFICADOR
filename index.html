@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unificador de PDF</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Unificador de PDF</h1>
+          <p class="header__subtitle">Sube varios PDF, ordénalos y descarga uno solo</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="upload-section">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden>
+          <div class="dropzone__content">
+            <div class="dropzone__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="dropzone__title">Arrastra tus PDF aquí</p>
+            <p class="dropzone__hint">o <button type="button" class="link-btn" id="browseBtn">selecciona archivos</button></p>
+            <p class="dropzone__note">Se mantienen en el orden de subida. Puedes reordenarlos después.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="list-section" id="listSection" hidden>
+        <div class="list-header">
+          <h2>Archivos <span class="badge" id="fileCount">0</span></h2>
+          <div class="list-actions">
+            <button type="button" class="btn btn--ghost" id="addMoreBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Añadir más
+            </button>
+            <button type="button" class="btn btn--primary" id="mergeBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Unir y descargar
+            </button>
+          </div>
+        </div>
+
+        <ul class="file-list" id="fileList"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Todo se procesa en tu navegador. Tus archivos no se suben a ningún servidor.</p>
+    </footer>
+  </div>
+
+  <!-- Modal de vista previa -->
+  <div class="modal" id="previewModal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal__header">
+        <h3 id="previewTitle">Vista previa</h3>
+        <button type="button" class="modal__close" id="closePreview" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="preview-toolbar">
+          <button type="button" class="btn btn--ghost btn--sm" id="prevPage" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Anterior
+          </button>
+          <span class="preview-page-info" id="pageInfo">Página 1 de 1</span>
+          <button type="button" class="btn btn--ghost btn--sm" id="nextPage" disabled>
+            Siguiente
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+        <div class="preview-container">
+          <canvas id="previewCanvas"></canvas>
+          <div class="preview-loading" id="previewLoading" hidden>
+            <div class="spinner"></div>
+            <span>Cargando vista previa…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de estado -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "unificador-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Une varios PDF en uno solo desde el navegador",
+  "scripts": {
+    "start": "npx --yes serve . -p 8080"
+  }
+}
